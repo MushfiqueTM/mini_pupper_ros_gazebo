@@ -17,26 +17,35 @@
 # limitations under the License.
 
 from launch import LaunchDescription
-from launch.substitutions import PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
-    description_package = FindPackageShare('mini_pupper_description')
+    slam_package = FindPackageShare('mini_pupper_slam')
 
-    rviz_config_path = PathJoinSubstitution(
-        [description_package, 'rviz', 'urdf_viewer.rviz'],
+    default_rviz_config = PathJoinSubstitution(
+        [slam_package, 'rviz', 'slam.rviz'],
+    )
+
+    rviz_config = LaunchConfiguration('rviz_config')
+    declare_rviz_config = DeclareLaunchArgument(
+        name='rviz_config',
+        default_value=default_rviz_config,
+        description='Path to RViz config file',
     )
 
     return LaunchDescription(
         [
+            declare_rviz_config,
             Node(
                 package='rviz2',
                 namespace='',
                 executable='rviz2',
                 name='rviz2',
-                arguments=['-d', rviz_config_path],
+                arguments=['-d', rviz_config],
             ),
         ],
     )

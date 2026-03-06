@@ -65,9 +65,9 @@ def generate_launch_description():
 
     lidar_model_launch_arg = DeclareLaunchArgument(
         name='lidar_model',
-        default_value='LD06',
-        description='LiDAR model: LD06 or LD19',
-        choices=['LD06', 'LD19'],
+        default_value='LDLiDAR_LD06',
+        description='LiDAR model: LDLiDAR_LD06 or LDLiDAR_LD19',
+        choices=['LDLiDAR_LD06', 'LDLiDAR_LD19'],
     )
 
     use_legacy_launch_arg = DeclareLaunchArgument(

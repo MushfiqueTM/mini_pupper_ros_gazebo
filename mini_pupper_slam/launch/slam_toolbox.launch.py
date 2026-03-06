@@ -18,6 +18,7 @@
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -30,14 +31,21 @@ def generate_launch_description():
     rviz_config_file_path = PathJoinSubstitution([slam_package, 'rviz', 'slam.rviz'])
 
     use_sim_time = LaunchConfiguration('use_sim_time')
+    rviz = LaunchConfiguration('rviz')
     use_sim_time_launch_arg = DeclareLaunchArgument(
         name='use_sim_time',
         default_value='False',
         description='Use simulation (Gazebo) clock if true',
     )
+    rviz_launch_arg = DeclareLaunchArgument(
+        name='rviz',
+        default_value='false',
+        description='Launch RViz on this machine',
+    )
 
     return LaunchDescription([
         use_sim_time_launch_arg,
+        rviz_launch_arg,
         Node(
             package='slam_toolbox',
             executable='async_slam_toolbox_node',
@@ -52,6 +60,7 @@ def generate_launch_description():
             package='rviz2',
             executable='rviz2',
             name='rviz2',
+            condition=IfCondition(rviz),
             arguments=[
                 '-d', rviz_config_file_path,
             ],
